@@ -389,9 +389,66 @@ section .wrap{perspective:1400px}
 @media(max-width:900px){.added-grid,.skills-grid{grid-template-columns:1fr}.build-loop{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.build-loop{grid-template-columns:1fr}.added-section{padding:4.5rem 0}}
 
+
+
+/* ---------- cinematic multi-cursor generation experience ---------- */
+#genGate{position:fixed;inset:0;z-index:100000;background:#000;display:grid;place-items:center;cursor:pointer;transition:opacity .8s ease,visibility .8s ease}
+#genGate.off{opacity:0;visibility:hidden;pointer-events:none}
+.gen-prompt{font:500 13px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.28em;color:#7fb4ff;text-transform:uppercase;opacity:.9;animation:promptPulse 1.5s ease-in-out infinite;text-align:center;max-width:90%}
+.gen-prompt span{display:block;font-size:10px;color:#7cf2c9;letter-spacing:.2em;margin-top:6px;opacity:.8}
+.gen-prompt:after{content:"";display:block;width:52px;height:2px;background:linear-gradient(90deg,#397fff,#7cf2c9,#397fff);margin:16px auto 0;box-shadow:0 0 20px #397fff,0 0 40px rgba(124,242,201,.4);border-radius:2px}
+@keyframes promptPulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:1;transform:scale(1.03)}}
+body.prebuild{overflow:hidden;background:#000}
+body.prebuild>.aurora,body.prebuild>#scene3d,body.prebuild>.labels,body.prebuild>.progress,body.prebuild>nav,body.prebuild>main,body.prebuild>footer{visibility:hidden!important;opacity:0!important}
+
+#genOverlay{position:fixed;inset:0;z-index:99999;pointer-events:none;overflow:hidden}
+.gen-cursor{position:absolute;width:22px;height:28px;opacity:0;filter:drop-shadow(0 0 10px #7fb4ff);will-change:transform,opacity;pointer-events:none}
+#genOverlay.active .gen-cursor{transition:opacity .3s}
+
+.blue-select{background:linear-gradient(135deg,rgba(41,128,255,.5),rgba(127,180,255,.35))!important;color:#ffffff!important;box-shadow:0 0 0 2px rgba(127,180,255,.6),0 0 28px rgba(57,127,255,.9),inset 0 0 20px rgba(127,180,255,.2);border-radius:4px;transition:background .15s,box-shadow .15s;outline:none}
+
+#codeStreamOverlay{position:fixed;bottom:28px;right:28px;z-index:99997;width:380px;background:linear-gradient(135deg,rgba(7,6,26,.94),rgba(15,12,40,.92));border:1px solid rgba(127,180,255,.35);border-radius:14px;padding:16px 20px;font:500 11px/1.5 ui-monospace,Consolas,monospace;color:#a9a5d6;backdrop-filter:blur(20px);box-shadow:0 24px 60px rgba(0,0,0,.85),0 0 40px rgba(127,180,255,.15);opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s;pointer-events:none}
+#codeStreamOverlay.active{opacity:1;transform:translateY(0)}
+#codeStreamOverlay .cs-title{color:#7cf2c9;margin-bottom:8px;display:flex;align-items:center;gap:8px;font-size:12px;text-transform:uppercase;letter-spacing:.15em}
+#codeStreamOverlay .cs-title::before{content:"";width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,#7cf2c9,#7fb4ff);box-shadow:0 0 12px #7cf2c9,0 0 24px rgba(124,242,201,.5)}
+#codeStreamOverlay .cs-log{color:#e9e7ff;overflow:hidden;height:5em;position:relative}
+#codeStreamOverlay .cs-log::before{content:"";position:absolute;bottom:0;left:0;right:0;height:24px;background:linear-gradient(to top,rgba(7,6,26,.94),transparent);pointer-events:none}
+
+.gen-scan{position:fixed;left:0;top:0;width:100%;height:3px;z-index:99998;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,#7fb4ff 20%,#ffffff 50%,#7fb4ff 80%,transparent);box-shadow:0 0 30px 8px #397fff,0 0 60px rgba(127,180,255,.4)}
+.gen-scan.run{opacity:1;animation:genScanDown 1.2s cubic-bezier(.16,.8,.25,1)}
+@keyframes genScanDown{from{top:0}to{top:100vh}}
+
+.build-unit{opacity:0!important;visibility:hidden!important;transform:perspective(1300px) translate3d(0,70px,-200px) rotateX(16deg) scale(.88);filter:blur(16px);clip-path:inset(0 0 100% 0);transform-origin:center;will-change:transform,opacity,filter,clip-path}
+.build-unit.generated{opacity:1!important;visibility:visible!important;transform:none;filter:none;clip-path:inset(0 0 0 0);transition:opacity .9s ease,transform 1.2s cubic-bezier(.16,.8,.25,1),filter 1s ease,clip-path 1.1s cubic-bezier(.16,.8,.25,1)}
+.build-unit.generated.glass,.build-unit.generated .glass,.build-unit.generated .project-wrap{animation:buildObject 1.2s cubic-bezier(.16,.8,.25,1) both}
+@keyframes buildObject{0%{opacity:0;transform:perspective(1000px) rotateX(28deg) rotateY(-20deg) translateZ(-280px) scale(.6)}50%{opacity:.7}100%{opacity:1;transform:perspective(1000px) rotateX(0) rotateY(0) translateZ(0) scale(1)}}
+
+/* Wireframe build-in effect for 3D elements */
+.build-unit #scene3d.generated+#scene3d{opacity:0}
+@media(prefers-reduced-motion:reduce){#genGate{display:grid}.build-unit{opacity:1!important;visibility:visible!important;transform:none;filter:none;clip-path:none}}
+
+
 </style>
 </head>
-<body>
+<body class="prebuild">
+
+<div id="genGate" role="button" tabindex="0" aria-label="Click to generate portfolio"><div class="gen-prompt">CLICK TO BUILD</div></div>
+<div id="genOverlay" aria-hidden="true">
+  <i class="gen-cursor"><svg width="20" height="26" viewBox="0 0 18 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1V21.5L6.8 15.7L10.5 23.5L13.8 21.9L10.1 14.1H16.8L1 1Z" fill="#ffffff" stroke="#000000" stroke-width="1.5" stroke-linejoin="round"/></svg></i>
+  <i class="gen-cursor"><svg width="20" height="26" viewBox="0 0 18 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1V21.5L6.8 15.7L10.5 23.5L13.8 21.9L10.1 14.1H16.8L1 1Z" fill="#ffffff" stroke="#000000" stroke-width="1.5" stroke-linejoin="round"/></svg></i>
+  <i class="gen-cursor"><svg width="20" height="26" viewBox="0 0 18 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1V21.5L6.8 15.7L10.5 23.5L13.8 21.9L10.1 14.1H16.8L1 1Z" fill="#ffffff" stroke="#000000" stroke-width="1.5" stroke-linejoin="round"/></svg></i>
+  <i class="gen-cursor"><svg width="20" height="26" viewBox="0 0 18 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1V21.5L6.8 15.7L10.5 23.5L13.8 21.9L10.1 14.1H16.8L1 1Z" fill="#ffffff" stroke="#000000" stroke-width="1.5" stroke-linejoin="round"/></svg></i>
+  <i class="gen-cursor"><svg width="20" height="26" viewBox="0 0 18 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1V21.5L6.8 15.7L10.5 23.5L13.8 21.9L10.1 14.1H16.8L1 1Z" fill="#ffffff" stroke="#000000" stroke-width="1.5" stroke-linejoin="round"/></svg></i>
+  <i class="gen-cursor"><svg width="20" height="26" viewBox="0 0 18 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1V21.5L6.8 15.7L10.5 23.5L13.8 21.9L10.1 14.1H16.8L1 1Z" fill="#ffffff" stroke="#000000" stroke-width="1.5" stroke-linejoin="round"/></svg></i>
+  <i class="gen-cursor"><svg width="20" height="26" viewBox="0 0 18 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1V21.5L6.8 15.7L10.5 23.5L13.8 21.9L10.1 14.1H16.8L1 1Z" fill="#ffffff" stroke="#000000" stroke-width="1.5" stroke-linejoin="round"/></svg></i>
+  <i class="gen-cursor"><svg width="20" height="26" viewBox="0 0 18 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1V21.5L6.8 15.7L10.5 23.5L13.8 21.9L10.1 14.1H16.8L1 1Z" fill="#ffffff" stroke="#000000" stroke-width="1.5" stroke-linejoin="round"/></svg></i>
+</div>
+<div id="codeStreamOverlay">
+  <div class="cs-title">System Build Log</div>
+  <div class="cs-log" id="csLog"></div>
+</div>
+<div class="gen-scan" id="genScan"></div>
+
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <canvas id="scene3d" aria-hidden="true"></canvas>
 <div class="labels" id="labels" aria-hidden="true"></div>
@@ -1434,6 +1491,159 @@ ENV,
   add(); add(); add();
 })();
 </script>
-  <script src="./jinwoo-portfolio-addon.js" defer></script>
+
+
+
+
+
+
+
+
+<script>
+(function(){
+  var gate=document.getElementById('genGate');
+  var swarm=document.getElementById('genOverlay');
+  var log=document.getElementById('csLog');
+  var logBox=document.getElementById('codeStreamOverlay');
+  var scan=document.getElementById('genScan');
+  var cursors=document.querySelectorAll('.gen-cursor');
+  var started=false;
+  var reduce=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var units=[];
+  function add(el){if(el && units.indexOf(el)===-1){el.classList.add('build-unit');units.push(el);}}
+  add(document.querySelector('.aurora'));
+  add(document.getElementById('scene3d'));
+  add(document.querySelector('.labels'));
+  add(document.querySelector('.progress'));
+  add(document.querySelector('nav'));
+  var hero=document.querySelector('.hero');
+  if(hero){
+    ['.hero-tag','h1','.role','.lede','.btns','.scroll-hint'].forEach(function(sel){
+      hero.querySelectorAll(sel).forEach(add);
+    });
+  }
+  document.querySelectorAll('.marquee,main section,footer').forEach(function(section){
+    add(section);
+    section.querySelectorAll('.sec-head,.about-big,.mini,.skill-col,.project-wrap,.soon,.step,.build-step,.mail,.btns').forEach(add);
+  });
+
+  function logBuild(msg){
+    var div=document.createElement('div');
+    div.textContent=msg;
+    log.appendChild(div);
+    if(log.children.length>5) log.removeChild(log.firstChild);
+  }
+
+  function moveCursor(el, i){
+    var c=cursors[i%cursors.length];
+    var r=el.getBoundingClientRect();
+    c.style.opacity=1;
+    c.style.transform='translate('+(r.left+r.width/2)+'px, '+(r.top+r.height/2)+'px)';
+  }
+
+  function updateCursorPositions(){
+    if(!started)return;
+    units.forEach(function(el,i){
+      var r=el.getBoundingClientRect();
+      if(r.top > -200 && r.top < innerHeight + 200){
+        moveCursor(el,i);
+      }
+    });
+  }
+
+  function hideBuildUIOnScroll(){
+    cursors.forEach(function(c){c.style.opacity=0;c.style.display='none';});
+    if(logBox)logBox.classList.remove('active');
+    if(swarm)swarm.classList.remove('active');
+  }
+
+  window.addEventListener('scroll', function(){
+    if(!started)return;
+    hideBuildUIOnScroll();
+  });
+
+  function revealOnScroll(el, i){
+    var r=el.getBoundingClientRect();
+    if(r.top < innerHeight && r.bottom > 0 && !el.classList.contains('generated')){
+      reveal(el, 100, i);
+    }
+  }
+
+  window.addEventListener('scroll', function(){
+    if(!started)return;
+    units.forEach(function(el,i){
+      revealOnScroll(el,i);
+    });
+  });
+
+  function reveal(el,delay,i){
+    window.setTimeout(function(){
+      moveCursor(el,i);
+      el.classList.add('blue-select');
+      logBuild("Building: "+(el.tagName||'element'));
+      window.setTimeout(function(){
+        el.classList.remove('blue-select');
+        el.classList.add('generated');
+        if(scan){scan.classList.remove('run');void scan.offsetWidth;scan.classList.add('run');}
+      },400);
+    },delay);
+  }
+
+  function start(e){
+    if(started)return;
+    started=true;
+
+    // Animate cursors from click position
+    var x=(e&&e.clientX)||innerWidth/2, y=(e&&e.clientY)||innerHeight/2;
+    cursors.forEach(function(c, i){
+        c.style.transition='none';
+        c.style.transform='translate('+x+'px, '+y+'px) scale(0)';
+        c.style.opacity=1;
+        window.setTimeout(function(){
+            c.style.transition='transform 1s cubic-bezier(.16,.8,.25,1), opacity .5s';
+            c.style.transform='translate('+(x+(i-4)*40)+'px, '+(y+(i-4)*40)+'px) scale(1)';
+        }, 50);
+    });
+
+    if(swarm)swarm.classList.add('active');
+    if(logBox)logBox.classList.add('active');
+    document.body.classList.remove('prebuild');
+    if(gate){gate.classList.add('off');window.setTimeout(function(){gate.remove();},900);}
+
+    var first=units.filter(function(el){return el.closest('.hero') || el.matches('.aurora,#scene3d,.labels,.progress,nav');});
+    first.forEach(function(el,i){reveal(el,500+i*170,i);});
+
+    var rest=units.filter(function(el){return first.indexOf(el)===-1;});
+    var observer=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(!entry.isIntersecting)return;
+        var section=entry.target;
+        var children=rest.filter(function(el){return el===section || section.contains(el);});
+        children.forEach(function(el,i){reveal(el,120+i*115,i);});
+        observer.unobserve(section);
+      });
+    },{threshold:.04,rootMargin:'0px 0px -4% 0px'});
+    var sections=[].slice.call(document.querySelectorAll('main section,.marquee,footer'));
+    sections.forEach(function(section){observer.observe(section);});
+    window.setTimeout(function(){
+      rest.forEach(function(el,i){
+        var r=el.getBoundingClientRect();
+        if(r.top<innerHeight && r.bottom>0)reveal(el,700+i*50,i);
+      });
+    },700);
+  }
+  if(gate){
+    gate.addEventListener('click',start);
+    gate.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();start();}});
+  }
+  if(reduce){
+    document.body.classList.remove('prebuild');
+    if(gate)gate.remove();
+    units.forEach(function(el){el.classList.add('generated');});
+  }
+})();
+</script>
+
 </body>
 </html>
